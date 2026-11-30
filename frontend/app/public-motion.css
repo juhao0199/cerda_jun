@@ -128,17 +128,6 @@
       --cedar-photo-zoom: 1.115;
     }
 
-    @media (min-width: 851px) {
-      [data-cedar-public] #home {
-        view-timeline: --cedar-hero block;
-      }
-
-      [data-cedar-public] #home .system-stage:not(:has(.is-paused)) > .system-visual {
-        animation: cedarHeroDepth linear both;
-        animation-timeline: --cedar-hero;
-        animation-range: exit 0% exit 82%;
-      }
-    }
   }
 }
 
@@ -155,9 +144,4 @@
 @keyframes cedarPhoto {
   from { transform: scale(var(--cedar-photo-zoom)); }
   to { transform: scale(1); }
-}
-
-@keyframes cedarHeroDepth {
-  from { translate: 0 0; scale: 1; }
-  to { translate: 0 -16px; scale: .935; }
 }

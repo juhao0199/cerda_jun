@@ -1,0 +1,95 @@
+.studio-home .hero-experience {
+  position: relative;
+  isolation: isolate;
+}
+
+.studio-home .hero-experience::before {
+  position: absolute;
+  z-index: -1;
+  inset: 4% -10% 18%;
+  content: '';
+  pointer-events: none;
+  background: radial-gradient(ellipse at 62% 44%, #44588188 0%, #29365055 36%, transparent 71%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: exit 0% exit 85%) {
+    .studio-home #home {
+      --cedar-hero-drift: clamp(32px, 7vw, 115px);
+      --cedar-hero-drop: clamp(98px, 20vh, 190px);
+      view-timeline: --cedar-hero block;
+    }
+
+    .studio-home #home .system-stage:not(:has(.is-paused)) > .system-visual {
+      animation: heroScrollDeparture linear both;
+      animation-timeline: --cedar-hero;
+      animation-range: exit 0% exit 82%;
+    }
+
+    .studio-home #home .hero-experience:not(:has(.is-paused))::before {
+      animation: heroLightDeparture linear both;
+      animation-timeline: --cedar-hero;
+      animation-range: exit 0% exit 88%;
+    }
+
+    .studio-home [data-section-tone] {
+      view-timeline: --cedar-scene block;
+    }
+
+    .studio-home [data-cedar-depth-frame] {
+      --scene-offset: clamp(22px, 5.6vw, 76px);
+      --scene-direction: 1;
+      --scene-scale: .90;
+      --scene-rise: 38px;
+      animation: studioSceneApproach cubic-bezier(.31, .66, .35, 1) both;
+      animation-timeline: --cedar-scene;
+      animation-range: entry 0% entry 96%;
+    }
+
+    .studio-home [data-cedar-depth-frame]:is([data-studio-tone='software'], [data-studio-tone='automation']) {
+      --scene-direction: -1;
+    }
+
+    .studio-home [data-cedar-depth-frame]:has(:focus-visible) {
+      animation: none;
+    }
+
+    @media (max-width: 850px) {
+      .studio-home #home {
+        --cedar-hero-drift: 22px;
+        --cedar-hero-drop: 94px;
+      }
+
+      .studio-home [data-cedar-depth-frame] {
+        --scene-offset: 13px;
+        --scene-scale: .956;
+        --scene-rise: 23px;
+      }
+    }
+  }
+}
+
+@keyframes heroScrollDeparture {
+  0% { translate: 0 0; scale: 1.045; opacity: 1; }
+  32% { translate: calc(var(--cedar-hero-drift) * .32) calc(var(--cedar-hero-drop) * .45); scale: .90; opacity: .96; }
+  67% { translate: calc(var(--cedar-hero-drift) * .74) calc(var(--cedar-hero-drop) * .82); scale: .73; opacity: .44; }
+  100% { translate: var(--cedar-hero-drift) var(--cedar-hero-drop); scale: .61; opacity: 0; }
+}
+
+@keyframes heroLightDeparture {
+  0% { translate: 0 0; scale: 1; opacity: .9; }
+  100% { translate: calc(var(--cedar-hero-drift) * -.56) 24px; scale: .76; opacity: 0; }
+}
+
+@keyframes studioSceneApproach {
+  from {
+    translate: calc(var(--scene-direction) * var(--scene-offset)) var(--scene-rise);
+    scale: var(--scene-scale);
+    opacity: .52;
+  }
+  to {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+}

@@ -118,6 +118,11 @@ test('the chapter rail follows scrolling and links reach their scenes', async ({
   await expect(page).toHaveURL(/#studio-web$/);
   await expect(active).toHaveText(/Web experiences/);
   const progress = () => rail.evaluate(element => Number(element.style.getPropertyValue('--cedar-chapter-progress')));
+  await expect.poll(() => page.locator('#studio-web').evaluate(element => {
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    const margin = parseFloat(getComputedStyle(element).scrollMarginTop);
+    return Math.abs(element.getBoundingClientRect().top - padding - margin);
+  })).toBeLessThan(4);
   const initial = await progress();
   await page.evaluate(() => window.scrollBy({ top: 155, behavior: 'instant' }));
   await expect.poll(progress).toBeGreaterThan(initial + .04);
@@ -189,4 +194,57 @@ test('FAQ and the project steps keep keyboard controls after motion changes', as
   await build.press('ArrowLeft');
   await expect(build).toHaveAttribute('aria-selected', 'false');
   await expect(process.getByRole('tab', { selected: true })).toBeFocused();
+});
+
+test('showcase scroll motion scales, drifts and fades continuously', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const supported = await page.evaluate(() =>
+    CSS.supports('animation-timeline: view()') && CSS.supports('animation-range: exit 0% exit 85%')
+  );
+  test.skip(!supported, 'Continuous motion uses native view timelines.');
+
+  const hero = page.locator('#home');
+  const visual = hero.locator('.system-visual');
+  const heroBounds = await hero.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    return { top: box.top + window.scrollY, height: box.height };
+  });
+  async function scrollTo(top: number) {
+    await page.evaluate(async y => {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, top);
+  }
+  const pose = () => visual.evaluate(element => {
+    const styles = getComputedStyle(element);
+    return [Number(styles.scale), Number.parseFloat(styles.translate), Number(styles.opacity)];
+  });
+
+  await scrollTo(heroBounds.top);
+  const first = await pose();
+  await scrollTo(heroBounds.top + heroBounds.height * .54);
+  const middle = await pose();
+  await scrollTo(heroBounds.top + heroBounds.height * .89);
+  const end = await pose();
+  expect(middle[0]).toBeLessThan(first[0] - .06);
+  expect(middle[1]).toBeGreaterThan(first[1] + 2);
+  expect(end[0]).toBeLessThan(middle[0] - .08);
+  expect(end[2]).toBeLessThan(.25);
+  await scrollTo(heroBounds.top);
+  expect((await pose())[0]).toBeCloseTo(first[0], 1);
+
+  for (const [id, direction] of [['studio-web', 1], ['studio-operations', -1]] as const) {
+    const chapter = page.locator('#' + id);
+    const frame = chapter.locator('[data-cedar-depth-frame]');
+    const { top, viewport } = await chapter.evaluate(element => ({
+      top: element.getBoundingClientRect().top + window.scrollY, viewport: innerHeight,
+    }));
+    const x = () => frame.evaluate(element => parseFloat(getComputedStyle(element).translate));
+    await scrollTo(top - viewport * .82);
+    expect((await x()) * direction).toBeGreaterThan(2);
+    await scrollTo(top - viewport * .1);
+    expect(Math.abs(await x())).toBeLessThan(3);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

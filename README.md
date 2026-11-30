@@ -3,6 +3,8 @@
 Next.js 16 + Django 5.2 / DRF + independent PostgreSQL 17. Existing marketing pages, estimator, inquiry API and content retained. New `/login` and `/workspace`; operator-provisioned roles and mandatory TOTP. No Supabase, no public signup. Read `docs/SECURITY.md` before deployment.
 
 ## Local development (Mac / Docker Desktop)
+colima start
+docker compose up -d --build db backend
 
 1. `cp .env.example .env` and `cp frontend/.env.example frontend/.env.local`.
 2. Generate two separate `openssl rand -hex 32` values for `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`. Generate a third independent key using `python3 -c 'import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())'` for `CEDAR_MFA_KEY`. Edit `.env` locally. Do not commit secrets. Keep `DJANGO_DEBUG=1`, `SITE_ORIGIN=http://localhost:3000`, `CEDAR_TRUST_EDGE=0` for local use.

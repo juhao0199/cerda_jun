@@ -12,6 +12,8 @@ import { Process, FAQ } from '@/components/process';
 import { Insights } from '@/components/insights';
 import { StudioExpansion, StudioMore } from '@/components/site-expansion';
 import './home-editorial.css';
+import './home-depth.css';
+import './home-motion.css';
 
 export async function generateMetadata() {
   return websiteMetadata((await publicWebsite()).fields, 'home');
