@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
+import { publicOnly } from '@/lib/deployment';
 import './globals.css';
 import './public-motion.css';
 export const metadata: Metadata = {
@@ -11,11 +13,20 @@ export const metadata: Metadata = {
 };
 export default async function RootLayout({children}: {children: ReactNode}) {
   await connection();
+  const chatNonce = publicOnly ? (await headers()).get('x-nonce') : null;
   return (
     <html lang="en">
       <body>
         {children}
-        <script async src="https://webchat.instantly.ai/widget/loader.js" data-widget-id="wc_2VtTwT8Konxl1iiv0mgjHW" itemProp="" />
+        {chatNonce && (
+          <script
+            async
+            nonce={chatNonce}
+            src="https://webchat.instantly.ai/widget/loader.js"
+            data-widget-id="wc_2VtTwT8Konxl1iiv0mgjHW"
+            itemProp=""
+          />
+        )}
       </body>
     </html>
   );
