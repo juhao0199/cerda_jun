@@ -11,5 +11,12 @@ export const metadata: Metadata = {
 };
 export default async function RootLayout({children}: {children: ReactNode}) {
   await connection();
-  return <html lang="en"><body>{children}</body></html>;
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <script async src="https://webchat.instantly.ai/widget/loader.js" data-widget-id="wc_2VtTwT8Konxl1iiv0mgjHW" itemProp="" />
+      </body>
+    </html>
+  );
 }
